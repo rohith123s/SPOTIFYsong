@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Music Downloader</title>
+
+    <style>
+        body {
+            background-color: #f4f4f4;
+            font-family: Verdana;
+        }
+
+        .box {
+            width: 380px;
+            background: #fff;
+            margin: 100px auto;
+            padding: 25px;
+            border: 1px solid #aaa;
+        }
+
+        h3 {
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 7px;
+            margin-top: 8px;
+        }
+
+        input[type="submit"] {
+            margin-top: 12px;
+            background: #1db954;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #status {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h3>Spotify Song Download</h3>
+
+    <form onsubmit="return startDownload()">
+        <input type="text" id="spotifyUrl" placeholder="Spotify track link">
+        <input type="submit" value="Get Song">
+    </form>
+
+    <div id="status"></div>
+</div>
+
+<script>
+function startDownload() {
+    var url = document.getElementById("spotifyUrl").value;
+    var status = document.getElementById("status");
+
+    if (url.length < 10) {
+        alert("Invalid Spotify link");
+        return false;
+    }
+
+    status.innerHTML = "Processing...";
+
+    fetch("https://YOUR_RAPIDAPI_ENDPOINT", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-RapidAPI-Key": "YOUR_API_KEY",
+            "X-RapidAPI-Host": "YOUR_API_HOST"
+        },
+        body: JSON.stringify({
+            link: url
+        })
+    })
+    .then(res => res.json())
+    .then(result => {
+        if (result.download_url) {
+            status.innerHTML = "Download ready";
+            window.open(result.download_url);
+        } else {
+            status.innerHTML = "Song not found";
+        }
+    })
+    .catch(() => {
+        status.innerHTML = "API error occurred";
+    });
+
+    return false;
+}
+</script>
+
+</body>
+</html>
